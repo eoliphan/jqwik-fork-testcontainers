@@ -14,9 +14,9 @@ ext {
 	opentest4jVersion = '1.3.0'
 	assertJVersion = '3.27.7'
 	mockitoVersion = '5.25.0'
-	jqwikVersion = '2.0.0-SNAPSHOT'
+	jqwikVersion = '1.11.0-RC2'
 	testcontainersVersion = '2.0.5'
-	jqwikTestcontainersVersion = '2.0.0-SNAPSHOT'
+	jqwikTestcontainersVersion = '0.6.0-SNAPSHOT'
 	hikariCpVersion = '7.1.0'
 	jedisClientVersion = '8.1.0'
 	httpClientVersion = '4.5.14'
@@ -26,17 +26,7 @@ ext {
 }
 
 repositories {
-	mavenLocal()
 	mavenCentral()
-	// The jqwik fork core is published to GitHub Packages. Reading needs a token with read:packages:
-	// gpr.user / gpr.key in ~/.gradle/gradle.properties, or GITHUB_ACTOR / GPR_TOKEN / GITHUB_TOKEN in CI.
-	maven {
-		url = uri('https://maven.pkg.github.com/eoliphan/jqwik-fork')
-		credentials {
-			username = project.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-			password = project.findProperty('gpr.key') ?: System.getenv('GPR_TOKEN') ?: System.getenv('GITHUB_TOKEN')
-		}
-	}
 }
 
 group = 'io.github.eoliphan'
@@ -98,11 +88,12 @@ dependencies {
 publishing {
 	repositories {
 		maven {
-			name = 'GitHubPackages'
-			url = uri('https://maven.pkg.github.com/eoliphan/jqwik-fork-testcontainers')
+			name = 'CentralPortal'
+			// Staging API of the Central Portal. signalPublishToCentral.sh moves the deployment into the portal.
+			url = uri('https://ossrh-staging-api.central.sonatype.com/service/local/staging/deploy/maven2/')
 			credentials {
-				username = project.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
-				password = project.findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
+				username = project.findProperty('centralUsername') ?: System.getenv('MAVEN_CENTRAL_USERNAME')
+				password = project.findProperty('centralPassword') ?: System.getenv('MAVEN_CENTRAL_PASSWORD')
 			}
 		}
 	}
@@ -125,13 +116,18 @@ publishing {
 				developers {
 					developer {
 						id = 'gtrefs'
-						name = 'Gregor Trefs'
-						email = 'Gregor.Trefs@gmail.com'
+						name = 'Gregor Trefs (original author)'
+						url = 'https://github.com/gtrefs'
 					}
 					developer {
 						id = 'jlink'
-						name = 'Johannes Link'
-						email = 'business@johanneslink.net'
+						name = 'Johannes Link (original author)'
+						url = 'https://github.com/jlink'
+					}
+					developer {
+						id = 'eoliphan'
+						name = 'eoliphan'
+						url = 'https://github.com/eoliphan'
 					}
 				}
 				scm {
@@ -145,7 +141,11 @@ publishing {
 }
 
 signing {
-	if (!isSnapshotRelease && project.hasProperty('signing.keyId')) {
+	def inMemoryKey = System.getenv('SIGNING_KEY')
+	if (!isSnapshotRelease && (inMemoryKey || project.hasProperty('signing.keyId'))) {
+		if (inMemoryKey) {
+			useInMemoryPgpKeys(inMemoryKey, System.getenv('SIGNING_PASSWORD'))
+		}
 		sign publishing.publications.jqwikTestcontainers
 	}
 }
