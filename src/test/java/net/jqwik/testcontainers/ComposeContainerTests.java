@@ -18,9 +18,9 @@ import static org.assertj.core.api.Assertions.*;
 class ComposeContainerTests {
 
 	@Container
-	private final DockerComposeContainer<?> composeContainer = new DockerComposeContainer<>(
+	private final ComposeContainer composeContainer = new ComposeContainer(
 			new File("src/test/resources/docker-compose.yml"))
-			.withExposedService("whoami_1", 80, Wait.forHttp("/"));
+			.withExposedService("whoami", 80, Wait.forHttp("/"));
 
 	private String host;
 
@@ -28,8 +28,8 @@ class ComposeContainerTests {
 
 	@BeforeProperty
 	void setup() {
-		host = composeContainer.getServiceHost("whoami_1", 80);
-		port = composeContainer.getServicePort("whoami_1", 80);
+		host = composeContainer.getServiceHost("whoami", 80);
+		port = composeContainer.getServicePort("whoami", 80);
 	}
 
 	@Property(tries = 10)

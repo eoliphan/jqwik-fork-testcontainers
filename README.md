@@ -1,3 +1,8 @@
+> **Unofficial fork.** Community fork of [jqwik-testcontainers](https://github.com/jqwik-team/jqwik-testcontainers) by its original authors,
+> licensed under EPL-2.0. It is not affiliated with or endorsed by the jqwik team.
+> It targets the [jqwik fork](https://github.com/eoliphan/jqwik-fork) (JUnit 6, Java 17) and uses
+> Maven group `io.github.eoliphan`. Java packages are unchanged.
+
 # jqwik Testcontainers Support
 
 This project provides an extension to support [testcontainers](https://www.testcontainers.org/).

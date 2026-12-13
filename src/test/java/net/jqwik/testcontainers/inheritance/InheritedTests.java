@@ -12,15 +12,15 @@ class InheritedTests extends AbstractTestBase {
 
 	@Example
 	void step1() {
-		assertThat(redisPerClass.getJedis().incr("key").longValue()).isEqualTo(1);
-		assertThat(redisPerTest.getJedis().incr("key").longValue()).isEqualTo(1);
-		assertThat(myRedis.getJedis().incr("key").longValue()).isEqualTo(1);
+		assertThat(redisPerClass.getJedis().incr("key")).isEqualTo(1);
+		assertThat(redisPerTest.getJedis().incr("key")).isEqualTo(1);
+		assertThat(myRedis.getJedis().incr("key")).isEqualTo(1);
 	}
 
 	@Example
 	void step2() {
-		assertThat(redisPerClass.getJedis().incr("key").longValue()).isEqualTo(2);
-		assertThat(redisPerTest.getJedis().incr("key").longValue()).isEqualTo(1);
-		assertThat(myRedis.getJedis().incr("key").longValue()).isEqualTo(1);
+		assertThat(redisPerClass.getJedis().incr("key")).isEqualTo(2);
+		assertThat(redisPerTest.getJedis().incr("key")).isEqualTo(1);
+		assertThat(myRedis.getJedis().incr("key")).isEqualTo(1);
 	}
 }
