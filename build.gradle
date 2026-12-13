@@ -28,7 +28,15 @@ ext {
 repositories {
 	mavenLocal()
 	mavenCentral()
-	maven { url 'https://oss.sonatype.org/content/repositories/snapshots' }
+	// The jqwik fork core is published to GitHub Packages. Reading needs a token with read:packages:
+	// gpr.user / gpr.key in ~/.gradle/gradle.properties, or GITHUB_ACTOR / GPR_TOKEN / GITHUB_TOKEN in CI.
+	maven {
+		url = uri('https://maven.pkg.github.com/eoliphan/jqwik-fork')
+		credentials {
+			username = project.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
+			password = project.findProperty('gpr.key') ?: System.getenv('GPR_TOKEN') ?: System.getenv('GITHUB_TOKEN')
+		}
+	}
 }
 
 group = 'io.github.eoliphan'
@@ -90,19 +98,12 @@ dependencies {
 publishing {
 	repositories {
 		maven {
-			// hint: password is in ~/.gradle/gradle.properties
-			def ossrhUsername = project.hasProperty('ossrhUsername') ? project.ossrhUsername : ''
-			def ossrhPassword = project.hasProperty('ossrhPassword') ? project.ossrhPassword : ''
-
+			name = 'GitHubPackages'
+			url = uri('https://maven.pkg.github.com/eoliphan/jqwik-fork-testcontainers')
 			credentials {
-				username = ossrhUsername
-				password = ossrhPassword
+				username = project.findProperty('gpr.user') ?: System.getenv('GITHUB_ACTOR')
+				password = project.findProperty('gpr.key') ?: System.getenv('GITHUB_TOKEN')
 			}
-
-			// change URLs to point to your repos, e.g. http://my.org/repo
-			def releasesRepoUrl = "https://s01.oss.sonatype.org/service/local/staging/deploy/maven2/"
-			def snapshotsRepoUrl = "https://s01.oss.sonatype.org/content/repositories/snapshots/"
-			url = isSnapshotRelease ? snapshotsRepoUrl : releasesRepoUrl
 		}
 	}
 	publications {
@@ -144,7 +145,7 @@ publishing {
 }
 
 signing {
-	if (!isSnapshotRelease) {
+	if (!isSnapshotRelease && project.hasProperty('signing.keyId')) {
 		sign publishing.publications.jqwikTestcontainers
 	}
 }
